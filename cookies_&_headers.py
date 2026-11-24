@@ -1,9 +1,12 @@
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Cookie, FastAPI, Header, HTTPException, Query, Response, status
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
+
+from database import create_db_and_tables
 openapi_tags = [
     {
         "name": "rooms",
@@ -11,7 +14,13 @@ openapi_tags = [
     }
 ]
 
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    create_db_and_tables()
+    yield
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Rent a Room API",
     description="Book a stay in a house or room",
     version="1.0.0",
